@@ -1,0 +1,9 @@
+materials.db
+materials.db-shm
+materials.db-wal
+test_materials.db-shm
+test_materials.db-wal
+server
+*.db-shm
+*.db-wal
+.claude/

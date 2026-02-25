@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materials DB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --black: #111;
+            --white: #fff;
+            --gray-50: #fafafa;
+            --gray-100: #f5f5f5;
+            --gray-200: #e5e5e5;
+            --gray-400: #a3a3a3;
+            --gray-500: #737373;
+            --gray-600: #525252;
+            --gray-800: #262626;
+            --red: #e63946;
+        }
+
+        body {
+            font-family: "Inter", -apple-system, sans-serif;
+            background: var(--white);
+            color: var(--black);
+            min-height: 100vh;
+        }
+
+        a { color: var(--black); }
+        a:hover { color: var(--red); }
+
+        /* -- Header -- */
+        header {
+            border-bottom: 2px solid var(--black);
+            padding: 2.5rem 0 0;
+            margin-bottom: 3rem;
+        }
+        header h1 {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 1.5rem 1.5rem;
+            font-family: "Space Mono", monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            text-align: center;
+        }
+        header h1 .dot { color: var(--red); }
+
+        /* -- Marquee -- */
+        .marquee {
+            border-top: 1px solid var(--gray-200);
+            padding: 0.5rem 0;
+            overflow: hidden;
+        }
+        .marquee-inner {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 30s linear infinite;
+            font-family: "Space Mono", monospace;
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            padding-left: 100%;
+        }
+        .marquee:hover .marquee-inner { animation-play-state: paused; }
+        .marquee-inner span { margin-right: 5rem; }
+        @keyframes marquee {
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* -- Container -- */
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem;
+        }
+
+        /* -- Stats -- */
+        .stats-bar {
+            display: flex;
+            gap: 2rem;
+            padding: 0.75rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--gray-200);
+            font-family: "Space Mono", monospace;
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+        .stats-bar strong {
+            color: var(--black);
+            font-weight: 700;
+        }
+
+        /* -- Form -- */
+        .search-section {
+            margin-bottom: 2.5rem;
+        }
+        .search-section h2 {
+            font-family: "Space Mono", monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gray-500);
+            margin-bottom: 1.2rem;
+        }
+
+        /* -- CSS-only toggle for formula/elements -- */
+        .search-toggle {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1rem;
+        }
+        .search-toggle input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .search-toggle label {
+            font-family: "Space Mono", monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.4rem 1rem;
+            border: 1.5px solid var(--gray-200);
+            color: var(--gray-400);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .search-toggle label:first-of-type { border-right: none; }
+        .search-toggle input[type="radio"]:checked + label {
+            border-color: var(--black);
+            color: var(--black);
+            background: var(--gray-50);
+        }
+        form:has(#modeFormula:checked) .elements-group { display: none; }
+        form:has(#modeFormula:checked) .formula-group { display: flex; }
+        form:has(#modeElements:checked) .formula-group { display: none; }
+        form:has(#modeElements:checked) .elements-group { display: flex; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem 1.5rem;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label {
+            font-family: "Space Mono", monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray-600);
+        }
+        .form-group input {
+            padding: 0.6rem 0.75rem;
+            border: 1.5px solid var(--black);
+            background: var(--white);
+            font-family: "Space Mono", monospace;
+            font-size: 0.9rem;
+            color: var(--black);
+            transition: border-color 0.15s;
+        }
+        .form-group input::placeholder { color: var(--gray-400); }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+        .form-group .hint {
+            font-size: 0.7rem;
+            color: var(--gray-400);
+        }
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+        button {
+            font-family: "Space Mono", monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.15s;
+        }
+        button[type="submit"] {
+            padding: 0.6rem 2.5rem;
+            background: var(--red);
+            color: var(--white);
+            border: 1.5px solid var(--red);
+        }
+        button[type="submit"]:hover {
+            background: var(--black);
+            border-color: var(--black);
+        }
+        button[type="reset"] {
+            padding: 0.6rem 1.5rem;
+            background: var(--white);
+            color: var(--gray-500);
+            border: 1.5px solid var(--gray-200);
+        }
+        button[type="reset"]:hover {
+            border-color: var(--black);
+            color: var(--black);
+        }
+
+        /* -- Results -- */
+        #results { margin-top: 0.5rem; }
+        .results-header {
+            background: var(--black);
+            color: var(--white);
+            padding: 0.5rem 0.75rem;
+            font-family: "Space Mono", monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .results-scroll {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .results-table th {
+            border-bottom: 2px solid var(--black);
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+            font-family: "Space Mono", monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray-500);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            z-index: 1;
+        }
+        .results-table td {
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0.5rem 0.75rem;
+            vertical-align: top;
+        }
+        .results-table tr:hover { background: var(--gray-50); }
+        .results-table td.mono {
+            font-family: "Space Mono", monospace;
+            font-size: 0.8rem;
+        }
+        .results-table td.mono a { text-decoration: none; }
+        .results-table td.mono a:hover { color: var(--red); text-decoration: underline; }
+        .results-table td.num {
+            text-align: right;
+            font-family: "Space Mono", monospace;
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .empty-msg {
+            border-bottom: 1px solid var(--gray-200);
+            padding: 2.5rem;
+            text-align: center;
+            color: var(--gray-400);
+            font-size: 0.9rem;
+        }
+        .error-msg {
+            border-left: 3px solid var(--red);
+            padding: 1rem;
+            color: var(--red);
+            font-family: "Space Mono", monospace;
+            font-size: 0.85rem;
+        }
+        .searching {
+            padding: 2rem;
+            text-align: center;
+            color: var(--gray-400);
+            font-family: "Space Mono", monospace;
+            font-size: 0.85rem;
+        }
+
+        /* -- Pagination -- */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            padding: 0.75rem;
+            border-top: 1px solid var(--gray-200);
+        }
+        .pagination button {
+            padding: 0.4rem 1.5rem;
+            background: var(--white);
+            color: var(--black);
+            border: 1.5px solid var(--black);
+            font-size: 0.7rem;
+        }
+        .pagination button:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        /* -- Copy cURL -- */
+        .copy-curl {
+            background: transparent;
+            border: 1px solid var(--gray-600);
+            color: var(--white);
+            padding: 0.15rem 0.5rem;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .copy-curl:hover { background: rgba(255,255,255,0.1); }
+        .copy-curl.copied { border-color: var(--red); color: var(--red); }
+
+        /* -- Footer -- */
+        footer {
+            border-top: 1px solid var(--gray-200);
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            text-align: center;
+            font-family: "Space Mono", monospace;
+        }
+        footer a { color: var(--gray-400); text-decoration: none; }
+        footer a:hover { color: var(--red); }
+
+        /* -- Large screen: side-by-side -- */
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1100px;
+            }
+            .main-layout {
+                display: grid;
+                grid-template-columns: 340px 1fr;
+                gap: 2rem;
+                align-items: start;
+            }
+            .search-section { margin-bottom: 0; }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Materials DB<span class="dot">.</span></h1>
+        <div class="marquee">
+            <div class="marquee-inner">
+                <span>145K Materials Project relaxation trajectories</span>
+                <span>1.58M task records from MPtrj dataset</span>
+                <span>Bandgap, formation energy, magnetic moments, elastic properties</span>
+                <span>Data: Figshare CC-BY</span>
+                <span>145K Materials Project relaxation trajectories</span>
+                <span>1.58M task records from MPtrj dataset</span>
+                <span>Bandgap, formation energy, magnetic moments, elastic properties</span>
+                <span>Data: Figshare CC-BY</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats-bar" id="statsBar">
+            Loading...
+        </div>
+
+        <div class="main-layout">
+            <div class="search-section">
+                <h2>Search</h2>
+                <form id="searchForm">
+                    <div class="search-toggle">
+                        <input type="radio" id="modeFormula" name="searchMode" value="formula" checked>
+                        <label for="modeFormula">Formula</label>
+                        <input type="radio" id="modeElements" name="searchMode" value="elements">
+                        <label for="modeElements">Elements</label>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full formula-group">
+                            <label for="formula">Chemical Formula</label>
+                            <input type="text" id="formula" name="formula" placeholder="LiCoO2">
+                            <span class="hint">Exact match or prefix (e.g. "Li" finds LiCoO2, LiFePO4, ...)</span>
+                        </div>
+                        <div class="form-group full elements-group">
+                            <label for="elements">Elements</label>
+                            <input type="text" id="elements" placeholder="Li, Co, O">
+                            <span class="hint">Comma-separated. Find materials containing all listed elements.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="bandgap_min">Bandgap min (eV)</label>
+                            <input type="number" id="bandgap_min" step="0.01" placeholder="0.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="bandgap_max">Bandgap max (eV)</label>
+                            <input type="number" id="bandgap_max" step="0.01" placeholder="5.0">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit">Search</button>
+                            <button type="reset">Clear</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div id="results"></div>
+        </div>
+
+        <footer>
+            Materials DB &mdash; <a href="https://figshare.com/articles/dataset/Materials_Project_Trjectory_MPtrj_Dataset/23713842?file=41619375">Figshare MPtrj</a> (CC-BY) &mdash; SQLite + Go
+        </footer>
+    </div>
+
+    <script>
+        fetch('/api/stats').then(r => r.json()).then(s => {
+            document.getElementById('statsBar').innerHTML =
+                `<span><strong>${s.material_count.toLocaleString()}</strong> materials</span>` +
+                `<span><strong>${s.task_count.toLocaleString()}</strong> tasks</span>` +
+                `<span>Bandgap <strong>${s.min_bandgap.toFixed(1)}</strong>&ndash;<strong>${s.max_bandgap.toFixed(1)}</strong> eV</span>` +
+                `<span>Energy <strong>${s.min_energy.toFixed(1)}</strong>&ndash;<strong>${s.max_energy.toFixed(1)}</strong> eV/atom</span>`;
+        }).catch(() => {
+            document.getElementById('statsBar').innerHTML = '<span>Could not load statistics</span>';
+        });
+
+        let lastSearchBody = null;
+        let currentCursor = '';
+
+        function copyCurl() {
+            if (!lastSearchBody) return;
+            const host = window.location.origin;
+            const cmd = `curl -s -X POST ${host}/api/search -H 'Content-Type: application/json' -d '${JSON.stringify(lastSearchBody)}'`;
+            navigator.clipboard.writeText(cmd).then(() => {
+                const btn = document.getElementById('copyCurlBtn');
+                btn.textContent = '\u2713 copied';
+                btn.classList.add('copied');
+                setTimeout(() => { btn.textContent = '\u2398 cURL'; btn.classList.remove('copied'); }, 1500);
+            });
+        }
+
+        async function doSearch(cursor) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="searching">Searching...</div>';
+
+            const body = {};
+            const mode = document.querySelector('input[name="searchMode"]:checked').value;
+
+            if (mode === 'formula') {
+                const formula = document.getElementById('formula').value.trim();
+                if (formula) body.formula = formula;
+            } else {
+                const elements = document.getElementById('elements').value.trim();
+                if (elements) body.elements = elements.split(',').map(s => s.trim()).filter(Boolean);
+            }
+
+            const bgMin = document.getElementById('bandgap_min').value;
+            const bgMax = document.getElementById('bandgap_max').value;
+            if (bgMin) body.bandgap_min = parseFloat(bgMin);
+            if (bgMax) body.bandgap_max = parseFloat(bgMax);
+
+            if (cursor) body.cursor = cursor;
+
+            lastSearchBody = body;
+
+            try {
+                const t0 = performance.now();
+                const resp = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                });
+                const elapsed = (performance.now() - t0).toFixed(0);
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    resultsDiv.innerHTML = `<div class="error-msg">${data.error}</div>`;
+                    return;
+                }
+                if (data.count === 0) {
+                    resultsDiv.innerHTML =
+                        '<div class="results-header"><span>Results</span></div>' +
+                        '<div class="empty-msg">No materials found.</div>';
+                    return;
+                }
+
+                currentCursor = data.next_cursor || '';
+
+                let html = `<div class="results-header">
+                    <span>${data.count} result${data.count > 1 ? 's' : ''}${currentCursor ? '+' : ''}</span>
+                    <span><button class="copy-curl" id="copyCurlBtn" onclick="copyCurl()">\u2398 cURL</button> ${elapsed} ms</span>
+                </div>`;
+                html += '<div class="results-scroll">';
+                html += `<table class="results-table">
+                    <thead><tr>
+                        <th>ID</th>
+                        <th>Formula</th>
+                        <th>Sites</th>
+                        <th>E/atom</th>
+                        <th>Bandgap</th>
+                        <th>Elements</th>
+                    </tr></thead><tbody>`;
+
+                for (const m of data.results) {
+                    html += `<tr>
+                        <td class="mono"><a href="/api/material/${m.material_id}?include=structure">${m.material_id}</a></td>
+                        <td>${m.formula}</td>
+                        <td class="num">${m.nsites}</td>
+                        <td class="num">${m.energy_per_atom != null ? m.energy_per_atom.toFixed(3) : '&mdash;'}</td>
+                        <td class="num">${m.bandgap != null ? m.bandgap.toFixed(3) : '&mdash;'}</td>
+                        <td class="mono">${m.elements}</td>
+                    </tr>`;
+                }
+                html += '</tbody></table></div>';
+
+                if (currentCursor) {
+                    html += `<div class="pagination">
+                        <button type="button" onclick="doSearch('${currentCursor}')">Next &rarr;</button>
+                    </div>`;
+                }
+
+                resultsDiv.innerHTML = html;
+            } catch (err) {
+                resultsDiv.innerHTML = `<div class="error-msg">${err.message}</div>`;
+            }
+        }
+
+        document.getElementById('searchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            currentCursor = '';
+            doSearch('');
+        });
+    </script>
+</body>
+</html>
