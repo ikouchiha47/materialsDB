@@ -1,0 +1,42 @@
+{
+    "count": 3,
+    "limit": 3,
+    "next_cursor": "10794",
+    "results": [
+        {
+            "best_task_id": "mp-1001113-1-15",
+            "element_count": 1,
+            "elements": "Si",
+            "energy_per_atom": -4.94311094,
+            "formula": "Si",
+            "hydrostatic_pressure": -9.873357953333334,
+            "material_id": "mp-1001113",
+            "max_force": 0.1638946565163276,
+            "nsites": 4
+        },
+        {
+            "bandgap": 0,
+            "best_task_id": "mp-1120438-0-0",
+            "element_count": 1,
+            "elements": "Si",
+            "energy_per_atom": -4.90713341,
+            "formula": "Si",
+            "hydrostatic_pressure": -0.07563445,
+            "material_id": "mp-1014212",
+            "max_force": 0,
+            "nsites": 1,
+            "total_magmom": 0
+        },
+        {
+            "best_task_id": "mp-1056579-0-0",
+            "element_count": 1,
+            "elements": "Si",
+            "energy_per_atom": -4.94056887,
+            "formula": "Si",
+            "hydrostatic_pressure": -3.90825845,
+            "material_id": "mp-1056579",
+            "max_force": 0,
+            "nsites": 1
+        }
+    ]
+}

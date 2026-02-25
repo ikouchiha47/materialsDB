@@ -1,0 +1,102 @@
+{
+    "bandgap": 0,
+    "best_task_id": "mp-1056804-0-2",
+    "element_count": 1,
+    "elements": "Cs",
+    "energy_per_atom": -0.85881928,
+    "formula": "Cs",
+    "hydrostatic_pressure": 0.37159388,
+    "material_id": "mp-1",
+    "max_force": 0.00012932682475032007,
+    "nsites": 1,
+    "tasks": [
+        {
+            "bandgap": 0,
+            "energy_per_atom": -0.85881928,
+            "formula": "Cs",
+            "hydrostatic_pressure": 0.37159388,
+            "material_id": "mp-1",
+            "max_force": 0.00012932682475032007,
+            "nsites": 1,
+            "task_id": "mp-1056804-0-2",
+            "total_magmom": 0
+        },
+        {
+            "energy_per_atom": -0.8586399,
+            "formula": "Cs",
+            "hydrostatic_pressure": 0.47660125999999997,
+            "material_id": "mp-1",
+            "max_force": 0.00021646268177217062,
+            "nsites": 1,
+            "task_id": "mp-1056804-0-1"
+        },
+        {
+            "energy_per_atom": -0.85856052,
+            "formula": "Cs",
+            "hydrostatic_pressure": 0.5514595733333333,
+            "material_id": "mp-1",
+            "max_force": 2.5048213509150706e-05,
+            "nsites": 1,
+            "task_id": "mp-1056804-0-0"
+        },
+        {
+            "energy_per_atom": -0.85814267,
+            "formula": "Cs",
+            "hydrostatic_pressure": 0.5105002566666667,
+            "material_id": "mp-1",
+            "max_force": 1.1271419608904639e-05,
+            "nsites": 1,
+            "task_id": "mp-1056804-1-3"
+        },
+        {
+            "energy_per_atom": -0.85806545,
+            "formula": "Cs",
+            "hydrostatic_pressure": 0.6753872199999998,
+            "material_id": "mp-1",
+            "max_force": 0.0008793703741314009,
+            "nsites": 1,
+            "task_id": "mp-1056804-1-2"
+        },
+        {
+            "bandgap": 0,
+            "energy_per_atom": -0.85663276,
+            "formula": "Cs",
+            "hydrostatic_pressure": 0.6721060800000002,
+            "material_id": "mp-1",
+            "max_force": 0,
+            "nsites": 1,
+            "task_id": "mp-1439955-0-0",
+            "total_magmom": 0.001
+        },
+        {
+            "energy_per_atom": -0.85650731,
+            "formula": "Cs",
+            "hydrostatic_pressure": 1.3265362233333333,
+            "material_id": "mp-1",
+            "max_force": 8.328529281932075e-06,
+            "nsites": 1,
+            "task_id": "mp-1056804-1-1"
+        },
+        {
+            "energy_per_atom": -0.85566461,
+            "formula": "Cs",
+            "hydrostatic_pressure": 1.88694296,
+            "material_id": "mp-1",
+            "max_force": 1.2107592659154006e-05,
+            "nsites": 1,
+            "task_id": "mp-1056804-1-0"
+        },
+        {
+            "bandgap": 0,
+            "energy_per_atom": -0.85319665,
+            "formula": "Cs",
+            "hydrostatic_pressure": 0.04969722000000001,
+            "material_id": "mp-1",
+            "max_force": 0,
+            "nsites": 1,
+            "task_id": "mp-990456-0-0",
+            "total_magmom": 0
+        }
+    ],
+    "total_magmom": 0
+}

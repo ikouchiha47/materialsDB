@@ -1,0 +1,154 @@
+{
+    "bandgap": 0,
+    "best_task_id": "mp-1434887-0-0",
+    "element_count": 2,
+    "elements": "Hf S",
+    "energy_per_atom": -9.21282194,
+    "formula": "Hf2S",
+    "hydrostatic_pressure": -0.23917040999999997,
+    "material_id": "mp-10000",
+    "max_force": 0.02432714,
+    "nsites": 6,
+    "structure_json": {
+        "lattice": [
+            [
+                1.693339,
+                -2.93295,
+                0.0
+            ],
+            [
+                1.693339,
+                2.93295,
+                0.0
+            ],
+            [
+                0.0,
+                0.0,
+                11.787358
+            ]
+        ],
+        "sites": [
+            {
+                "abc": [
+                    0.666667,
+                    0.333333,
+                    0.899523
+                ],
+                "species": [
+                    {
+                        "element": "Hf",
+                        "occu": 1
+                    }
+                ]
+            },
+            {
+                "abc": [
+                    0.333333,
+                    0.666667,
+                    0.399523
+                ],
+                "species": [
+                    {
+                        "element": "Hf",
+                        "occu": 1
+                    }
+                ]
+            },
+            {
+                "abc": [
+                    0.666667,
+                    0.333333,
+                    0.600477
+                ],
+                "species": [
+                    {
+                        "element": "Hf",
+                        "occu": 1
+                    }
+                ]
+            },
+            {
+                "abc": [
+                    0.333333,
+                    0.666667,
+                    0.100477
+                ],
+                "species": [
+                    {
+                        "element": "Hf",
+                        "occu": 1
+                    }
+                ]
+            },
+            {
+                "abc": [
+                    0.0,
+                    0.0,
+                    0.75
+                ],
+                "species": [
+                    {
+                        "element": "S",
+                        "occu": 1
+                    }
+                ]
+            },
+            {
+                "abc": [
+                    0.0,
+                    0.0,
+                    0.25
+                ],
+                "species": [
+                    {
+                        "element": "S",
+                        "occu": 1
+                    }
+                ]
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "bandgap": 0,
+            "energy_per_atom": -9.21282194,
+            "formula": "Hf2S",
+            "hydrostatic_pressure": -0.23917040999999997,
+            "material_id": "mp-10000",
+            "max_force": 0.02432714,
+            "nsites": 6,
+            "task_id": "mp-1434887-0-0",
+            "total_magmom": 0
+        },
+        {
+            "bandgap": 0,
+            "energy_per_atom": -9.212415483333332,
+            "formula": "Hf2S",
+            "hydrostatic_pressure": -0.007498810000000041,
+            "material_id": "mp-10000",
+            "max_force": 0.05840721,
+            "nsites": 6,
+            "task_id": "mp-909950-0-0",
+            "total_magmom": 0
+        },
+        {
+            "energy_per_atom": -9.211417611666667,
+            "formula": "Hf2S",
+            "hydrostatic_pressure": 9.527195723333334,
+            "material_id": "mp-10000",
+            "max_force": 0.04683551,
+            "nsites": 6,
+            "task_id": "mp-10000-1-0"
+        },
+        {
+            "energy_per_atom": -9.211175036666667,
+            "formula": "Hf2S",
+            "hydrostatic_pressure": -12.120743623333334,
+            "material_id": "mp-10000",
+            "max_force": 0.01480206,
+            "nsites": 6,
+            "task_id": "mp-10000-1-1"
+        }
+    ],
+    "total_magmom": 0
+}

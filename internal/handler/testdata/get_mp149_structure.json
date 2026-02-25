@@ -1,0 +1,127 @@
+{
+    "bandgap": 0.8543000000000003,
+    "best_task_id": "mp-655585-0-0",
+    "element_count": 1,
+    "elements": "Si",
+    "energy_per_atom": -5.42531764,
+    "formula": "Si",
+    "hydrostatic_pressure": -0.12950503,
+    "material_id": "mp-149",
+    "max_force": 0,
+    "nsites": 2,
+    "structure_json": {
+        "lattice": [
+            [
+                0.0,
+                2.734772,
+                2.734772
+            ],
+            [
+                2.734772,
+                0.0,
+                2.734772
+            ],
+            [
+                2.734772,
+                2.734772,
+                0.0
+            ]
+        ],
+        "sites": [
+            {
+                "abc": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "species": [
+                    {
+                        "element": "Si",
+                        "occu": 1
+                    }
+                ]
+            },
+            {
+                "abc": [
+                    0.25,
+                    0.25,
+                    0.25
+                ],
+                "species": [
+                    {
+                        "element": "Si",
+                        "occu": 1
+                    }
+                ]
+            }
+        ]
+    },
+    "tasks": [
+        {
+            "bandgap": 0.8543000000000003,
+            "energy_per_atom": -5.42531764,
+            "formula": "Si",
+            "hydrostatic_pressure": -0.12950503,
+            "material_id": "mp-149",
+            "max_force": 0,
+            "nsites": 2,
+            "task_id": "mp-655585-0-0",
+            "total_magmom": 0
+        },
+        {
+            "energy_per_atom": -5.424284505,
+            "formula": "Si",
+            "hydrostatic_pressure": -11.86669137,
+            "material_id": "mp-149",
+            "max_force": 0,
+            "nsites": 2,
+            "task_id": "mp-149-1-1"
+        },
+        {
+            "energy_per_atom": -5.422805325,
+            "formula": "Si",
+            "hydrostatic_pressure": 19.24640736,
+            "material_id": "mp-149",
+            "max_force": 0,
+            "nsites": 2,
+            "task_id": "mp-149-1-0"
+        },
+        {
+            "energy_per_atom": -5.42051823,
+            "formula": "Si",
+            "hydrostatic_pressure": -24.4555041,
+            "material_id": "mp-149",
+            "max_force": 0,
+            "nsites": 2,
+            "task_id": "mp-11721-1-1"
+        },
+        {
+            "energy_per_atom": -5.414929325,
+            "formula": "Si",
+            "hydrostatic_pressure": 40.81542818,
+            "material_id": "mp-149",
+            "max_force": 0,
+            "nsites": 2,
+            "task_id": "mp-11721-1-0"
+        },
+        {
+            "energy_per_atom": -5.211799155,
+            "formula": "Si",
+            "hydrostatic_pressure": -116.43114869,
+            "material_id": "mp-149",
+            "max_force": 0,
+            "nsites": 2,
+            "task_id": "mp-1057366-1-1"
+        },
+        {
+            "energy_per_atom": -5.0934976,
+            "formula": "Si",
+            "hydrostatic_pressure": 311.50645423,
+            "material_id": "mp-149",
+            "max_force": 0,
+            "nsites": 2,
+            "task_id": "mp-1057366-1-0"
+        }
+    ],
+    "total_magmom": 0
+}

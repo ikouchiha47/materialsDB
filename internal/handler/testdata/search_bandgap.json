@@ -1,0 +1,46 @@
+{
+    "count": 3,
+    "limit": 3,
+    "next_cursor": "133",
+    "results": [
+        {
+            "bandgap": 1.2049999999999996,
+            "best_task_id": "mp-1001034-0-8",
+            "element_count": 3,
+            "elements": "In Mg Se",
+            "energy_per_atom": -3.9857890599999997,
+            "formula": "Mg(InSe2)2",
+            "hydrostatic_pressure": 0.6904802666666666,
+            "material_id": "mp-1001034",
+            "max_force": 0.012384372161223999,
+            "nsites": 14,
+            "total_magmom": 0
+        },
+        {
+            "bandgap": 1.2677999999999998,
+            "best_task_id": "mp-1001611-0-0",
+            "element_count": 3,
+            "elements": "Lu Se Tl",
+            "energy_per_atom": -5.0609246274999995,
+            "formula": "LuTlSe2",
+            "hydrostatic_pressure": 0.7213546866666666,
+            "material_id": "mp-1001611",
+            "max_force": 0.00596568,
+            "nsites": 4,
+            "total_magmom": 0
+        },
+        {
+            "bandgap": 1.4826,
+            "best_task_id": "mp-1277165-0-16",
+            "element_count": 3,
+            "elements": "H Mn O",
+            "energy_per_atom": -7.3392306775,
+            "formula": "MnHO2",
+            "hydrostatic_pressure": -0.9497956966666666,
+            "material_id": "mp-1002573",
+            "max_force": 0.018495050956972243,
+            "nsites": 8,
+            "total_magmom": 7.862
+        }
+    ]
+}

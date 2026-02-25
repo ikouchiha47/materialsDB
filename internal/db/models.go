@@ -10,7 +10,7 @@ type Material struct {
 	BestTaskID          string
 	Formula             string
 	Nsites              int64
-	StructureJson       *string
+	StructureJson       []byte
 	EnergyPerAtom       *float64
 	Bandgap             *float64
 	MaxForce            *float64

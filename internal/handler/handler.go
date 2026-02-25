@@ -15,15 +15,17 @@ import (
 	"github.com/scalarity/materials-db/internal/cache"
 	"github.com/scalarity/materials-db/internal/db"
 	"github.com/scalarity/materials-db/internal/model"
+	"github.com/scalarity/materials-db/internal/structure"
 )
 
 const maxLimit = 50
 
 // Handler holds all HTTP handler dependencies.
 type Handler struct {
-	pool  *db.Pool
-	cache *cache.LRU
-	tmpl  *template.Template
+	pool              *db.Pool
+	cache             *cache.LRU
+	tmpl              *template.Template
+	structureRegistry *structure.Registry
 }
 
 // New creates a Handler with the given pool, cache, and template directory.
@@ -32,7 +34,12 @@ func New(pool *db.Pool, c *cache.LRU, templateDir string) (*Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Handler{pool: pool, cache: c, tmpl: tmpl}, nil
+	return &Handler{
+		pool:              pool,
+		cache:             c,
+		tmpl:              tmpl,
+		structureRegistry: structure.DefaultRegistry(),
+	}, nil
 }
 
 // Index renders the HTML search form.
@@ -84,7 +91,7 @@ func (h *Handler) GetMaterial(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := materialToResponse(mat, tasks, includeStructure)
+	resp := h.materialToResponse(mat, tasks, includeStructure)
 	h.writeJSONCached(w, cacheKey, resp)
 }
 
@@ -196,7 +203,7 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 
 	results := make([]model.MaterialResponse, 0, len(materials))
 	for _, m := range materials {
-		results = append(results, materialToResponse(m, nil, false))
+		results = append(results, h.materialToResponse(m, nil, false))
 	}
 
 	resp := model.SearchResponse{
@@ -343,7 +350,7 @@ func scanMaterials(rows *sql.Rows) ([]db.Material, error) {
 
 // --- Conversion helpers ---
 
-func materialToResponse(m db.Material, tasks []db.MaterialTask, includeStructure bool) model.MaterialResponse {
+func (h *Handler) materialToResponse(m db.Material, tasks []db.MaterialTask, includeStructure bool) model.MaterialResponse {
 	resp := model.MaterialResponse{
 		MaterialID:          m.MaterialID,
 		BestTaskID:          m.BestTaskID,
@@ -358,10 +365,12 @@ func materialToResponse(m db.Material, tasks []db.MaterialTask, includeStructure
 		ElementCount:        m.ElementCount,
 	}
 
-	if includeStructure && m.StructureJson != nil {
-		var raw json.RawMessage
-		if json.Unmarshal([]byte(*m.StructureJson), &raw) == nil {
-			resp.StructureJSON = raw
+	if includeStructure && len(m.StructureJson) > 0 {
+		jsonBytes, err := h.structureRegistry.Decode(m.StructureJson)
+		if err != nil {
+			log.Printf("structure decode error for %s: %v", m.MaterialID, err)
+		} else {
+			resp.StructureJSON = json.RawMessage(jsonBytes)
 		}
 	}
 

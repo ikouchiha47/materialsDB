@@ -8,11 +8,39 @@ Dependencies: duckdb, pymatgen
 """
 
 import argparse
+import json
 import sqlite3
+import struct
 import time
+import zlib
 from pathlib import Path
 
 import duckdb
+
+
+def strip_structure(json_str: str) -> str:
+    """Pymatgen JSON → stripped v1 format (with occu preserved)."""
+    data = json.loads(json_str)
+    stripped = {
+        "l": data["lattice"],
+        "s": [
+            [s["species"][0]["element"]]
+            + s["abc"]
+            + [s["species"][0].get("occu", 1.0)]
+            for s in data["sites"]
+        ],
+    }
+    return json.dumps(stripped, separators=(",", ":"))
+
+
+def encode_structure(json_str: str | None) -> bytes | None:
+    """Encode pymatgen JSON to v1 wire format (header + zlib)."""
+    if json_str is None:
+        return None
+    stripped = strip_structure(json_str).encode("utf-8")
+    payload = zlib.compress(stripped, 6)
+    header = struct.pack("BBBB", 0x53, 0x01, 0x01, 0x00)
+    return header + payload
 
 
 def sorted_elements_str(formula: str) -> str:
@@ -105,6 +133,12 @@ def main() -> None:
     schema_sql = schema_path.read_text()
     conn.executescript(schema_sql)
     print("Schema applied.")
+
+    # Encode structures to v1 wire format (stripped JSON + zlib)
+    print("Encoding structures (v1: stripped+zlib)...")
+    t0 = time.time()
+    materials_df["structure_json"] = materials_df["structure_json"].apply(encode_structure)
+    print(f"Structures encoded ({time.time() - t0:.1f}s)")
 
     # Add element columns to materials
     print("Computing element data...")

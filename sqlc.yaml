@@ -8,3 +8,6 @@ sql:
         package: "db"
         out: "internal/db"
         emit_pointers_for_null_types: true
+        overrides:
+          - column: "materials.structure_json"
+            go_type: "[]byte"

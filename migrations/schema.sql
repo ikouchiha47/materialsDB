@@ -4,7 +4,7 @@ CREATE TABLE materials (
     best_task_id         TEXT NOT NULL,
     formula              TEXT NOT NULL,
     nsites               INTEGER NOT NULL,
-    structure_json       TEXT,
+    structure_json       BLOB,
     energy_per_atom      REAL,
     bandgap              REAL,
     max_force            REAL,

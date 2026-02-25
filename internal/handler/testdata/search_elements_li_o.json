@@ -1,0 +1,45 @@
+{
+    "count": 3,
+    "limit": 3,
+    "next_cursor": "143",
+    "results": [
+        {
+            "bandgap": 0.09810000000000008,
+            "best_task_id": "mp-1065494-1-21",
+            "element_count": 2,
+            "elements": "Li O",
+            "energy_per_atom": -4.8183812325,
+            "formula": "LiO3",
+            "hydrostatic_pressure": -2.1635207366666664,
+            "material_id": "mp-1001790",
+            "max_force": 0.07635270226583209,
+            "nsites": 4
+        },
+        {
+            "bandgap": 2.0993000000000004,
+            "best_task_id": "mp-1294054-0-8",
+            "element_count": 3,
+            "elements": "Li Mn O",
+            "energy_per_atom": -7.359026916874999,
+            "formula": "LiMnO2",
+            "hydrostatic_pressure": -2.703560866666667,
+            "material_id": "mp-1002572",
+            "max_force": 0.04306948939185256,
+            "nsites": 16,
+            "total_magmom": 15.524
+        },
+        {
+            "bandgap": 1.4231000000000003,
+            "best_task_id": "mp-1283693-0-0",
+            "element_count": 3,
+            "elements": "Li Mn O",
+            "energy_per_atom": -7.60559426,
+            "formula": "Li2Mn3O6",
+            "hydrostatic_pressure": -2.6638745166666666,
+            "material_id": "mp-1003313",
+            "max_force": 0.049150670996942654,
+            "nsites": 22,
+            "total_magmom": 22.027999999999995
+        }
+    ]
+}
