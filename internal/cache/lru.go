@@ -14,21 +14,25 @@ type entry struct {
 
 // LRU is a TTL-aware LRU cache for API responses.
 type LRU struct {
-	cache *lru.Cache[string, entry]
-	ttl   time.Duration
+	cache    *lru.Cache[string, entry]
+	ttl      time.Duration
+	disabled bool
 }
 
 // New creates an LRU cache with the given size and TTL.
-func New(size int, ttl time.Duration) (*LRU, error) {
+func New(size int, ttl time.Duration, disabled bool) (*LRU, error) {
 	c, err := lru.New[string, entry](size)
 	if err != nil {
 		return nil, err
 	}
-	return &LRU{cache: c, ttl: ttl}, nil
+	return &LRU{cache: c, ttl: ttl, disabled: disabled}, nil
 }
 
-// Get retrieves a cached response. Returns nil if miss or expired.
+// Get retrieves a cached response. Returns nil if miss, expired, or cache is disabled.
 func (l *LRU) Get(key string) []byte {
+	if l.disabled {
+		return nil
+	}
 	e, ok := l.cache.Get(key)
 	if !ok {
 		return nil
@@ -42,6 +46,9 @@ func (l *LRU) Get(key string) []byte {
 
 // Set stores a response in the cache.
 func (l *LRU) Set(key string, data []byte) {
+	if l.disabled {
+		return
+	}
 	l.cache.Add(key, entry{data: data, createdAt: time.Now()})
 }
 

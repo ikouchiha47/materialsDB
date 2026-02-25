@@ -11,16 +11,18 @@ Data source: [Figshare MPtrj Dataset](https://figshare.com/articles/dataset/Mate
 ```
 materials-db/
 ├── cmd/server/
-│   └── main.go                  # Entry point: wiring, route registration, gzip middleware, graceful shutdown
+│   └── main.go                  # Entry point: wiring, route registration, graceful shutdown
 ├── internal/
+│   ├── config/
+│   │   └── config.go            # Centralized env var config (DB_PATH, ADDR, DISABLE_CACHE, ENABLE_GZIP)
 │   ├── db/
-│   │   ├── sqlite.go            # Channel-based connection pool, WAL pragmas, startup warmup
+│   │   ├── sqlite.go            # Channel-based connection pool, WAL pragmas, 1GB mmap, startup warmup
 │   │   ├── query.sql            # sqlc annotated queries (source of truth)
 │   │   ├── query.sql.go         # sqlc generated — DO NOT EDIT
 │   │   ├── models.go            # sqlc generated — DO NOT EDIT
 │   │   └── db.go                # sqlc generated — DO NOT EDIT
 │   ├── handler/
-│   │   └── handler.go           # HTTP handlers: search, material, stats, index, health
+│   │   └── handler.go           # HTTP handlers: search (with LRU caching), material, stats, index, health
 │   ├── model/
 │   │   └── model.go             # API request/response structs (decoupled from DB models)
 │   ├── structure/
@@ -31,20 +33,24 @@ materials-db/
 │   │   ├── singleflight.go      # Request dedup via httptest.ResponseRecorder capture/replay
 │   │   └── singleflight_test.go # 6 tests
 │   └── cache/
-│       └── lru.go               # TTL-aware LRU wrapper around hashicorp/golang-lru/v2
+│       └── lru.go               # TTL-aware LRU wrapper (supports disabled mode via env)
 ├── migrations/
 │   ├── schema.sql               # DDL: materials + material_tasks tables, indexes
+│   ├── migrate_add_id.sql       # Adds integer PK `id` for cursor pagination
 │   ├── fts.sql                  # FTS5 virtual table + population
 │   └── ingest.py                # One-time parquet → SQLite migration (Python: duckdb + pymatgen)
+├── scripts/
+│   └── bench.sh                 # Query benchmarks (7 patterns, configurable runs)
 ├── web/templates/
-│   └── index.html               # Search form with copy-as-cURL, gzipped results
+│   └── index.html               # Search form with cursor pagination, copy-as-cURL
 ├── sqlc.yaml                    # sqlc config (emit_pointers_for_null_types: true)
 ├── go.mod / go.sum
-├── Dockerfile                   # Multi-stage: golang:1.24-alpine → alpine:3.20 (14MB image)
-├── entrypoint.sh                # Seeds DB from /seed to /data volume on first boot
+├── Dockerfile                   # Multi-stage: golang:1.24-alpine → alpine:3.20 (~15MB image)
+├── entrypoint.sh                # Swap setup, DB seed/integrity check, migration runner
 ├── fly.toml                     # Fly.io config: ord region, 512MB, 2GB volume
 ├── test_materials.db            # 4-material test DB (used as seed in Docker image)
 ├── .dockerignore                # Excludes materials.db (594MB) from build context
+├── README.md                    # API docs with curl examples
 └── CLAUDE.md                    # This file
 ```
 
@@ -56,10 +62,10 @@ materials-db/
 Client Request
       │
       ▼
-Fly.io Proxy (SSL, HTTP/2)
+Fly.io Proxy (SSL, HTTP/2, edge gzip)
       │
       ▼
-Gzip Middleware (compress JSON responses)
+Gzip Middleware (ONLY if ENABLE_GZIP=true — disabled by default, Fly proxy handles it)
       │
       ▼
 Rate Limiter (token bucket per IP, 429 + Retry-After)
@@ -68,7 +74,7 @@ Rate Limiter (token bucket per IP, 429 + Retry-After)
 Singleflight (dedup concurrent identical requests)
       │
       ▼
-LRU Cache hit? → return cached response
+LRU Cache hit? → return cached response (material + search results)
       │ miss
       ▼
 Handler → SQLite query (WAL mode, sub-ms with warm mmap)
@@ -84,7 +90,7 @@ Channel-based pool of N read-only connections (N = GOMAXPROCS, min 2):
 1. `enableWAL()` opens a writable connection, sets `PRAGMA journal_mode = WAL`, closes it
 2. Opens N read-only connections with pragmas:
    - `cache_size = 2000` (pages)
-   - `mmap_size = 134217728` (128MB per connection)
+   - `mmap_size = 1073741824` (1GB per connection — covers full 592MB DB)
    - `temp_store = MEMORY`
    - `query_only = ON`
 3. Each connection runs warmup queries hitting key indexes (PK, formula, bandgap, material_id FK)
@@ -109,7 +115,8 @@ Raw SQL (not sqlc — FTS5 syntax unsupported by sqlc):
 SELECT m.* FROM materials_fts f
 JOIN materials m ON f.rowid = m.rowid
 WHERE f.elements MATCH 'Li AND Co AND O'
-LIMIT ? OFFSET ?;
+  AND m.id > ?
+ORDER BY m.id LIMIT ?;
 ```
 
 Chemical system (subset filter):
@@ -204,11 +211,13 @@ Formula: effective requests/min ≈ `Rate × 60`, but burst allows short spikes 
   "elements": ["Li", "Co", "O"],
   "chemical_system": ["Li", "Fe", "O"],
   "limit": 20,
-  "offset": 0
+  "cursor": 0
 }
 ```
 
 All fields optional. `elements` = contains all listed. `chemical_system` = contains ONLY listed (subset).
+
+**Cursor pagination**: `cursor` is an integer row ID. Response includes `next_cursor` if more results exist (limit+1 pattern, max 50). Pass `next_cursor` as `cursor` in next request.
 
 ## Development
 
@@ -368,14 +377,26 @@ fly ssh console -a materials-db -C "sqlite3 /data/materials.db 'PRAGMA integrity
 | Rate limited (429) | Token bucket exhausted | Check `Retry-After` header. Adjust limits in `main.go` |
 | Build context > 600MB | `materials.db` in build dir | Ensure `.dockerignore` excludes `materials.db` |
 
-### Seed DB Behavior (entrypoint.sh)
+### Entrypoint Behavior (entrypoint.sh)
 
-On boot, the entrypoint checks:
-1. If `/data/materials.db` is **missing or empty** (0 bytes) AND `/seed/materials.db` exists
-2. Copies seed → volume
-3. Runs `/server`
+On boot, the entrypoint runs these steps in order:
 
-This handles: fresh volume, previous failed deploy leaving empty file. The seed DB is the test DB (4 materials). Upload the real DB via sftp after first deploy.
+1. **Swap**: Creates a 512MB swap file on `/data/.swapfile` (persists across restarts). Helps the 512MB VM handle mmap page pressure.
+2. **DB seed/integrity**: If `/data/materials.db` is missing, empty, or corrupt (`SELECT count(1) FROM materials` fails), copies seed DB from `/seed/materials.db`.
+3. **Migration**: Checks if `id` column exists via `pragma_table_info`. If missing, runs `migrate_add_id.sql` (adds integer PK for cursor pagination).
+4. **Start server**: `exec /server`
+
+The seed DB is the test DB (4 materials). Upload the real DB via sftp after first deploy.
+
+### Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DB_PATH` | `materials.db` | Path to SQLite database |
+| `ADDR` | `:8080` | Listen address |
+| `TEMPLATE_DIR` | `web/templates` | HTML template directory |
+| `DISABLE_CACHE` | `false` | Set `true` to disable LRU cache (for debugging) |
+| `ENABLE_GZIP` | `false` | Set `true` for server-side gzip (unnecessary on Fly — proxy compresses at edge) |
 
 ## Key Design Decisions
 

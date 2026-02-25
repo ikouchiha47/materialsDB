@@ -1,4 +1,16 @@
 #!/bin/sh
+# Enable swap on the persistent volume (512MB)
+SWAP_FILE="/data/.swapfile"
+if [ ! -f "$SWAP_FILE" ]; then
+    echo "Creating 512MB swap file..."
+    dd if=/dev/zero of="$SWAP_FILE" bs=1M count=512 2>/dev/null
+    chmod 600 "$SWAP_FILE"
+    mkswap "$SWAP_FILE" >/dev/null
+fi
+if ! swapon "$SWAP_FILE" 2>/dev/null; then
+    echo "Warning: swap enable failed (non-fatal)"
+fi
+
 # Copy seed DB to volume if missing, empty, or corrupt
 if [ -f /seed/materials.db ]; then
     NEED_SEED=false

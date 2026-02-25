@@ -85,12 +85,7 @@ func (h *Handler) GetMaterial(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := materialToResponse(mat, tasks, includeStructure)
-	data, _ := json.Marshal(resp)
-
-	h.cache.Set(cacheKey, data)
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("X-Cache", "MISS")
-	w.Write(data)
+	h.writeJSONCached(w, cacheKey, resp)
 }
 
 // parseCursor converts the cursor string to an int64 ID. Empty string → 0.
@@ -99,6 +94,16 @@ func parseCursor(s string) (int64, error) {
 		return 0, nil
 	}
 	return strconv.ParseInt(s, 10, 64)
+}
+
+// searchCacheKey builds a deterministic cache key from the search request.
+func searchCacheKey(req model.SearchRequest) string {
+	b, err := json.Marshal(req)
+	if err != nil {
+		log.Printf("searchCacheKey marshal error: %v, req: %+v", err, req)
+		return fmt.Sprintf("search:%+v", req)
+	}
+	return "search:" + string(b)
 }
 
 // Search handles POST /api/search.
@@ -116,6 +121,15 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	cursor, err := parseCursor(req.Cursor)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, model.ErrorResponse{Error: "invalid cursor"})
+		return
+	}
+
+	// Check cache
+	cacheKey := searchCacheKey(req)
+	if data := h.cache.Get(cacheKey); data != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-Cache", "HIT")
+		w.Write(data)
 		return
 	}
 
@@ -185,12 +199,14 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 		results = append(results, materialToResponse(m, nil, false))
 	}
 
-	writeJSON(w, http.StatusOK, model.SearchResponse{
+	resp := model.SearchResponse{
 		Results:    results,
 		Count:      len(results),
 		Limit:      req.Limit,
 		NextCursor: nextCursor,
-	})
+	}
+
+	h.writeJSONCached(w, cacheKey, resp)
 }
 
 // Stats handles GET /api/stats.
@@ -232,11 +248,7 @@ func (h *Handler) Stats(w http.ResponseWriter, r *http.Request) {
 		MaxBandgap:    &ranges.MaxBandgap,
 	}
 
-	data, _ := json.Marshal(resp)
-	h.cache.Set(cacheKey, data)
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("X-Cache", "MISS")
-	w.Write(data)
+	h.writeJSONCached(w, cacheKey, resp)
 }
 
 // Health handles GET /health.
@@ -373,8 +385,31 @@ func materialToResponse(m db.Material, tasks []db.MaterialTask, includeStructure
 	return resp
 }
 
+// writeJSON marshals v to JSON and writes it to w. Logs on marshal failure.
 func writeJSON(w http.ResponseWriter, status int, v any) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		log.Printf("json marshal error: %v", err)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(`{"error":"internal server error"}`))
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
+	w.Write(data)
+}
+
+// writeJSONCached marshals v, writes it, and stores in cache. Logs on marshal failure.
+func (h *Handler) writeJSONCached(w http.ResponseWriter, cacheKey string, v any) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		log.Printf("json marshal error: %v", err)
+		writeJSON(w, http.StatusInternalServerError, model.ErrorResponse{Error: "internal server error"})
+		return
+	}
+	h.cache.Set(cacheKey, data)
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Cache", "MISS")
+	w.Write(data)
 }

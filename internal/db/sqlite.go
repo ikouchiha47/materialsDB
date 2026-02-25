@@ -99,7 +99,7 @@ func openReadOnly(dbPath string) (*sql.DB, error) {
 		"PRAGMA synchronous = NORMAL",
 		"PRAGMA journal_size_limit = 67108864",
 		"PRAGMA cache_size = 2000",
-		"PRAGMA mmap_size = 134217728",
+		"PRAGMA mmap_size = 1073741824",
 		"PRAGMA temp_store = MEMORY",
 		"PRAGMA query_only = ON",
 	}
